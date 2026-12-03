@@ -43,6 +43,7 @@ public class PatientController {
         }
         ModelAndView mv = new ModelAndView("patient/form");
         mv.setAttribute("patient", patient);
+        mv.setAttribute("qrCode", service(springContext).qrCodeBase64(patient.getId()));
         return mv;
     }
 
@@ -67,6 +68,7 @@ public class PatientController {
 
         String role = (String) session.get("role_utilisateur");
 
+        // un patient ne voit QUE sa fiche : on ignore l'id demande dans l'URL
         if ("patient".equals(role)) {
             id = (Integer) session.get("patient_id");
         }
@@ -78,6 +80,7 @@ public class PatientController {
 
         ModelAndView mv = new ModelAndView("patient/fiche");
         mv.setAttribute("patient", patient);
+        mv.setAttribute("qrCode", service(springContext).qrCodeBase64(patient.getId()));   // <-- ici
         return mv;
     }
 
