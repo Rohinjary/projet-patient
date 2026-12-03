@@ -31,6 +31,19 @@
     </table>
 
     <!-- Sprint 2 : l'image du QR code sera affichee ici -->
+     <%
+    String qrCode = (String) request.getAttribute("qrCode");
+    if (qrCode != null) {
+    %>
+        <h3>QR code</h3>
+        <img src="data:image/jpeg;base64,<%= qrCode %>" width="200" height="200" alt="QR code du patient"/>
+    <%
+        } else {
+    %>
+        <p><i>QR code pas encore genere.</i></p>
+    <%
+        }
+    %>
 
     <% if (medecin) { %>
         <p>
