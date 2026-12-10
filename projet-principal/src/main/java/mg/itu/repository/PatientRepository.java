@@ -45,10 +45,12 @@ public class PatientRepository {
         return liste.isEmpty() ? null : liste.get(0);
     }
 
-    public void insert(Patient p) {
-        jdbcTemplate.update(
+    // RETURNING id : PostgreSQL renvoie l'id genere par SERIAL
+    public int insert(Patient p) {
+        return jdbcTemplate.queryForObject(
                 "INSERT INTO patient (nom, prenom, date_naissance, sexe, adresse, telephone, email) "
-                        + "VALUES (?, ?, CAST(NULLIF(?, '') AS DATE), NULLIF(?, ''), ?, ?, ?)",
+                        + "VALUES (?, ?, CAST(NULLIF(?, '') AS DATE), NULLIF(?, ''), ?, ?, ?) RETURNING id",
+                Integer.class,
                 p.getNom(), p.getPrenom(), p.getDateNaissance(), p.getSexe(),
                 p.getAdresse(), p.getTelephone(), p.getEmail());
     }

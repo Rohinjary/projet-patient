@@ -18,13 +18,15 @@
     <bean id="patientRepository" class="mg.itu.repository.PatientRepository">
         <property name="jdbcTemplate" ref="jdbcTemplate"/>
     </bean>
-<!-- 
-    <bean id="patientService" class="mg.itu.service.PatientService">
-        <property name="patientRepository" ref="patientRepository"/>
-    </bean> -->
+
+    <bean id="patientProducer" class="mg.itu.messaging.PatientProducer"
+        init-method="demarrer" destroy-method="fermer">
+        <property name="nomQueue" value="patient.cree"/>
+    </bean>
     <bean id="patientService" class="mg.itu.service.PatientService">
         <property name="patientRepository" ref="patientRepository"/>
         <property name="cdnDir" value="/usr/local/cdn"/>
+        <property name="patientProducer" ref="patientProducer"/>
     </bean>
 
     <bean id="utilisateurRepository" class="mg.itu.repository.UtilisateurRepository">
@@ -34,5 +36,4 @@
     <bean id="utilisateurService" class="mg.itu.service.UtilisateurService">
         <property name="utilisateurRepository" ref="utilisateurRepository"/>
     </bean>
-
 </beans>
