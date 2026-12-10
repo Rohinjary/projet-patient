@@ -2,6 +2,7 @@ package mg.itu.service;
 
 import java.util.List;
 
+import mg.itu.messaging.PatientProducer;
 import mg.itu.model.Patient;
 import mg.itu.repository.PatientRepository;
 
@@ -10,17 +11,25 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
+import mg.itu.messaging.PatientProducer;
+
 public class PatientService {
 
     private PatientRepository patientRepository;
-    private String cdnDir; 
+    private PatientProducer patientProducer;
+    private String cdnDir;
+    // private PatientProducer patientProducer;   // envoie le message RabbitMQ
 
     public void setPatientRepository(PatientRepository patientRepository) {
         this.patientRepository = patientRepository;
     }
 
+    public void setPatientProducer(PatientProducer patientProducer) {
+        this.patientProducer = patientProducer;
+    }
+
     public void setCdnDir(String cdnDir) {
-    this.cdnDir = cdnDir;
+        this.cdnDir = cdnDir;
     }
 
     /**
@@ -41,6 +50,7 @@ public class PatientService {
             return null;
         }
     }
+
     public List<Patient> listerTout() {
         return patientRepository.findAll();
     }
@@ -52,7 +62,11 @@ public class PatientService {
     public void enregistrer(Patient p) {
         nettoyer(p);
         if (p.getId() == 0) {
-            patientRepository.insert(p);
+            int nouvelId = patientRepository.insert(p);
+            // creation seulement (pas la modification) : on previent le consumer
+            if (patientProducer != null) {
+                patientProducer.publier(nouvelId);
+            }
         } else {
             patientRepository.update(p);
         }
@@ -76,4 +90,8 @@ public class PatientService {
     private String n(String s) {
         return s == null ? "" : s.trim();
     }
+
+    // public void setPatientProducer(PatientProducer patientProducer) {
+    //     this.patientProducer = patientProducer;
+    // }
 }
