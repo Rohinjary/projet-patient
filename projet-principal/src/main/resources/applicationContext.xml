@@ -19,14 +19,43 @@
         <property name="jdbcTemplate" ref="jdbcTemplate"/>
     </bean>
 
+    <bean id="etablissementRepository" class="mg.itu.repository.EtablissementRepository">
+        <property name="jdbcTemplate" ref="jdbcTemplate"/>
+    </bean>
+
+    <bean id="medicamentRepository" class="mg.itu.repository.MedicamentRepository">
+        <property name="jdbcTemplate" ref="jdbcTemplate"/>
+    </bean>
+
+    <bean id="medecinRepository" class="mg.itu.repository.MedecinRepository">
+        <property name="jdbcTemplate" ref="jdbcTemplate"/>
+    </bean>
+
+    <bean id="consultationRepository" class="mg.itu.repository.ConsultationRepository">
+        <property name="jdbcTemplate" ref="jdbcTemplate"/>
+    </bean>
+
+    <bean id="prescriptionRepository" class="mg.itu.repository.PrescriptionRepository">
+        <property name="jdbcTemplate" ref="jdbcTemplate"/>
+    </bean>
+
     <bean id="patientProducer" class="mg.itu.messaging.PatientProducer"
         init-method="demarrer" destroy-method="fermer">
         <property name="nomQueue" value="patient.cree"/>
     </bean>
+    <bean id="consultationService" class="mg.itu.service.ConsultationService">
+        <property name="consultationRepository" ref="consultationRepository"/>
+        <property name="prescriptionRepository" ref="prescriptionRepository"/>
+        <property name="etablissementRepository" ref="etablissementRepository"/>
+        <property name="medicamentRepository" ref="medicamentRepository"/>
+        <property name="medecinRepository" ref="medecinRepository"/>
+    </bean>
+
     <bean id="patientService" class="mg.itu.service.PatientService">
         <property name="patientRepository" ref="patientRepository"/>
         <property name="cdnDir" value="/usr/local/cdn"/>
         <property name="patientProducer" ref="patientProducer"/>
+        <property name="consultationService" ref="consultationService"/>
     </bean>
 
     <bean id="utilisateurRepository" class="mg.itu.repository.UtilisateurRepository">

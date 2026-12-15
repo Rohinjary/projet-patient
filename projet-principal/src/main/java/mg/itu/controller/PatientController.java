@@ -8,6 +8,7 @@ import mg.itu.annotation.Auth;
 import mg.itu.annotation.Controller;
 import mg.itu.annotation.ResponseBody;
 import mg.itu.annotation.UrlMapping;
+import mg.itu.model.FichePatient;
 import mg.itu.model.Patient;
 import mg.itu.service.PatientService;
 import mg.itu.session.Session;
@@ -21,6 +22,12 @@ public class PatientController {
     @ResponseBody
     public List<Patient> getAll(ApplicationContext springContext) {
         return service(springContext).listerTout();
+    }
+
+    @UrlMapping(value = "/api/patient/fiche", method = "GET")
+    @ResponseBody
+    public FichePatient ficheApi(ApplicationContext springContext, int id) {
+        return service(springContext).fiche(id);
     }
 
     @Auth(role = "medecin")
@@ -73,14 +80,15 @@ public class PatientController {
             id = (Integer) session.get("patient_id");
         }
 
-        Patient patient = service(springContext).trouver(id);
-        if (patient == null) {
+        FichePatient fiche = service(springContext).fiche(id);
+        if (fiche == null) {
             return new ModelAndView("redirect:/patient/list");
         }
 
         ModelAndView mv = new ModelAndView("patient/fiche");
-        mv.setAttribute("patient", patient);
-        mv.setAttribute("qrCode", service(springContext).qrCodeBase64(patient.getId()));   // <-- ici
+        mv.setAttribute("patient", fiche.getPatient());
+        mv.setAttribute("consultations", fiche.getConsultations());
+        mv.setAttribute("qrCode", service(springContext).qrCodeBase64(id));
         return mv;
     }
 
