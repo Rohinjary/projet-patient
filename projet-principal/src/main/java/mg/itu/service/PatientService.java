@@ -3,6 +3,7 @@ package mg.itu.service;
 import java.util.List;
 
 import mg.itu.messaging.PatientProducer;
+import mg.itu.model.FichePatient;
 import mg.itu.model.Patient;
 import mg.itu.repository.PatientRepository;
 
@@ -16,12 +17,17 @@ import mg.itu.messaging.PatientProducer;
 public class PatientService {
 
     private PatientRepository patientRepository;
+    private ConsultationService consultationService;
     private PatientProducer patientProducer;
     private String cdnDir;
     // private PatientProducer patientProducer;   // envoie le message RabbitMQ
 
     public void setPatientRepository(PatientRepository patientRepository) {
         this.patientRepository = patientRepository;
+    }
+
+    public void setConsultationService(ConsultationService consultationService) {
+        this.consultationService = consultationService;
     }
 
     public void setPatientProducer(PatientProducer patientProducer) {
@@ -57,6 +63,18 @@ public class PatientService {
 
     public Patient trouver(int id) {
         return patientRepository.findById(id);
+    }
+
+    public FichePatient fiche(int id) {
+        Patient patient = trouver(id);
+        if (patient == null) {
+            return null;
+        }
+
+        FichePatient fiche = new FichePatient();
+        fiche.setPatient(patient);
+        fiche.setConsultations(consultationService.consultationsDuPatient(id));
+        return fiche;
     }
 
     public void enregistrer(Patient p) {
